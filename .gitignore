@@ -1,0 +1,17 @@
+# Virtual environment
+venv/
+.env/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# ML artifacts
+*.pth
+*.pt
+
+# Data
+data/
+
+# OS
+.DS_Store

@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>MedVision AI · Göğüs Röntgeni Analizi</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Yazı tipleri: Inter (ana), Pacifico (MedVision el yazısı) -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: #f5f5f7;
+      color: #111827;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: 1200px;
+      width: 100%;
+      padding: 24px 20px 40px;
+    }
+
+    /* --------- HEADER --------- */
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .brand-script {
+      font-family: "Pacifico", cursive;
+      font-size: 1.8rem;
+      color: #0f172a;
+      letter-spacing: 0.03em;
+    }
+
+    .brand-tagline {
+      font-size: 0.82rem;
+      color: #6b7280;
+    }
+
+    .badge-env {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #e5e7eb;
+      background: #ffffff;
+      color: #4b5563;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+    }
+
+    /* --------- CARD & LAYOUT --------- */
+
+    .card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 20px 20px 18px;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e5e7eb;
+    }
+
+    .card-header {
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .card-subtitle {
+      font-size: 0.85rem;
+      color: #6b7280;
+      line-height: 1.4;
+    }
+
+    .card-subtitle strong {
+      color: #b91c1c;
+      font-weight: 600;
+    }
+
+    .upload-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      margin-top: 14px;
+    }
+
+    .file-input label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px dashed #cbd5f5;
+      background: #f9fafb;
+      font-size: 0.85rem;
+      color: #374151;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .file-input label:hover {
+      background: #f3f4ff;
+      border-color: #93c5fd;
+    }
+
+    .file-input span.icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 0.9rem;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .filename {
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+
+    .button {
+      appearance: none;
+      border: none;
+      outline: none;
+      border-radius: 999px;
+      padding: 9px 20px;
+      background: radial-gradient(circle at 0% 0%, #22c55e, #16a34a);
+      color: white;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 25px rgba(22, 163, 74, 0.32);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.08s ease;
+      white-space: nowrap;
+    }
+
+    .button:disabled {
+      opacity: 0.55;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 32px rgba(22, 163, 74, 0.4);
+    }
+
+    .button span.loader {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 2px solid rgba(248, 250, 252, 0.5);
+      border-top-color: #ffffff;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .error {
+      font-size: 0.78rem;
+      color: #b91c1c;
+      margin-top: 4px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 960px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .panel {
+      background: #f9fafb;
+      border-radius: 16px;
+      padding: 14px 14px 13px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .panel-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .panel-tag {
+      font-size: 0.72rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      color: #4b5563;
+    }
+
+    /* --------- IMAGE PANEL --------- */
+
+    .xray-wrapper {
+      border-radius: 14px;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #e5ebff, #f5f5f7 60%, #e5e7eb 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 260px;
+      position: relative;
+    }
+
+    .xray-wrapper img {
+      max-width: 100%;
+      max-height: 430px;
+      display: block;
+    }
+
+    .placeholder {
+      text-align: center;
+      color: #9ca3af;
+      font-size: 0.85rem;
+    }
+
+    .placeholder span {
+      display: block;
+      font-size: 2.3rem;
+      margin-bottom: 6px;
+    }
+
+    .panel-note {
+      margin-top: 8px;
+      font-size: 0.76rem;
+      color: #6b7280;
+      line-height: 1.5;
+    }
+
+    /* --------- ANALYSIS PANEL --------- */
+
+    .pred-main {
+      margin-bottom: 10px;
+    }
+
+    .pred-main-label {
+      font-size: 0.8rem;
+      color: #6b7280;
+      margin-bottom: 2px;
+    }
+
+    .pred-main-value {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .pred-main-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      margin-top: 5px;
+      border: 1px solid transparent;
+    }
+
+    .tag-normal {
+      background: #ecfdf3;
+      color: #15803d;
+      border-color: #bbf7d0;
+    }
+
+    .tag-pneu {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+
+    .tag-uncertain {
+      background: #fffbeb;
+      color: #92400e;
+      border-color: #facc15;
+    }
+
+    .prob-list {
+      margin: 10px 0 8px 0;
+      padding: 0;
+      list-style: none;
+      font-size: 0.8rem;
+    }
+
+    .prob-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .prob-label {
+      color: #4b5563;
+      white-space: nowrap;
+    }
+
+    .prob-bar-outer {
+      flex: 1;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      height: 7px;
+    }
+
+    .prob-bar-inner {
+      height: 7px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22c55e, #16a34a);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .prob-bar-inner.pneu {
+      background: linear-gradient(90deg, #fb923c, #ef4444);
+    }
+
+    .prob-bar-inner.virus {
+      background: linear-gradient(90deg, #38bdf8, #6366f1);
+    }
+
+    .prob-percent {
+      width: 52px;
+      text-align: right;
+      color: #111827;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .summary-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 8px;
+      margin-bottom: 4px;
+      color: #111827;
+    }
+
+    .summary-text {
+      font-size: 0.8rem;
+      color: #4b5563;
+      line-height: 1.5;
+    }
+
+    .summary-text strong {
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .muted {
+      color: #9ca3af;
+      font-size: 0.75rem;
+      margin-top: 6px;
+    }
+
+    .no-result {
+      font-size: 0.8rem;
+      color: #9ca3af;
+      padding: 4px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <!-- Header -->
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-script">MedVision</div>
+        <div class="brand-tagline">Yapay zekâ destekli göğüs röntgeni karar destek paneli</div>
+      </div>
+      <div class="badge-env">
+        <span class="badge-dot"></span>
+        <span>Yerel API · v0.1</span>
+      </div>
+    </div>
+
+    <!-- Ana kart -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Göğüs Röntgeni Analizi</div>
+        <div class="card-subtitle">
+          Model; <strong>Normal</strong>, <strong>Bakteriyel pnömoni</strong> ve <strong>Viral pnömoni</strong> olasılıklarını tahmin eder,
+          ısı haritası ile şüpheli alanları vurgular. Bu araç <strong>kesin tanı koymaz</strong>, hekimlere destek amacıyla tasarlanmıştır.
+        </div>
+      </div>
+
+      <!-- Upload satırı -->
+      <div class="upload-row">
+        <div class="file-input">
+          <label for="fileInput">
+            <span class="icon">🩻</span>
+            <span>Röntgen görüntüsü seç</span>
+          </label>
+          <input type="file" id="fileInput" accept="image/*" />
+          <div id="filename" class="filename"></div>
+        </div>
+
+        <button id="analyzeBtn" class="button">
+          <span id="btnLabel">Analiz Et</span>
+          <span id="btnLoader" class="loader" style="display:none;"></span>
+        </button>
+
+        <div id="errorBox" class="error" style="display:none;"></div>
+      </div>
+
+      <!-- İç layout -->
+      <div class="layout">
+        <!-- Sol panel: X-Ray + Heatmap -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Görüntü &amp; Isı Haritası</div>
+            <div class="panel-tag">Grad-CAM++</div>
+          </div>
+
+          <div class="xray-wrapper">
+            <img id="heatmapImage" src="" alt="Isı haritası" style="display:none;" />
+            <div id="placeholder" class="placeholder">
+              <span>➕</span>
+              Görüntüyü seçip <strong>Analiz Et</strong> butonuna tıkladığınızda, ısı haritası burada görünecek.
+            </div>
+          </div>
+
+          <div class="panel-note">
+            · NORMAL ve düşük pnömoni olasılığında ısı haritası bilinçli olarak sıfıra yakın gösterilir.<br />
+            · Kırmızı bölgeler, modelin patoloji açısından en çok şüphelendiği alanları temsil eder.
+          </div>
+        </div>
+
+        <!-- Sağ panel: Tahminler + Özet -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Tahmin &amp; Risk Özeti</div>
+            <div class="panel-tag">3 sınıf · Klinik tarz</div>
+          </div>
+
+          <div id="noResult" class="no-result">
+            Henüz analiz yapılmadı. Bir görüntü yükleyip analiz başlatın.
+          </div>
+
+          <div id="resultContainer" style="display:none;">
+            <div class="pred-main">
+              <div class="pred-main-label">Modelin ana kararı</div>
+              <div class="pred-main-value" id="topLabelText">-</div>
+              <div id="topTag" class="pred-main-tag tag-normal">-</div>
+            </div>
+
+            <ul class="prob-list">
+              <li class="prob-item">
+                <span class="prob-label">Normal</span>
+                <div class="prob-bar-outer">
+                  <div id="barNormal" class="prob-bar-inner"></div>
+                </div>
+                <span class="prob-percent" id="pctNormal">0.0%</span>
+              </li>
+              <li class="prob-item">
+                <span class="prob-label">Pnömoni (Bakteriyel)</span>
+                <div class="prob-bar-outer">
+                  <div id="barBacteria" class="prob-bar-inner pneu"></div>
+                </div>
+                <span class="prob-percent" id="pctBacteria">0.0%</span>
+              </li>
+              <li class="prob-item">
+                <span class="prob-label">Pnömoni (Viral)</span>
+                <div class="prob-bar-outer">
+                  <div id="barVirus" class="prob-bar-inner virus"></div>
+                </div>
+                <span class="prob-percent" id="pctVirus">0.0%</span>
+              </li>
+              <li class="prob-item">
+                <span class="prob-label">Toplam pnömoni riski</span>
+                <div class="prob-bar-outer">
+                  <div id="barAny" class="prob-bar-inner pneu"></div>
+                </div>
+                <span class="prob-percent" id="pctAny">0.0%</span>
+              </li>
+            </ul>
+
+            <div class="summary-title" id="summaryTitle">-</div>
+            <div class="summary-text" id="summaryText">-</div>
+            <div class="muted">
+              MedVision AI, yalnızca bir <strong>karar destek aracıdır</strong>; nihai klinik karar daima sorumlu hekimindir.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "http://127.0.0.1:8000/predict";
+
+    const fileInput = document.getElementById("fileInput");
+    const filenameEl = document.getElementById("filename");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const btnLabel = document.getElementById("btnLabel");
+    const btnLoader = document.getElementById("btnLoader");
+
+    const heatmapImg = document.getElementById("heatmapImage");
+    const placeholder = document.getElementById("placeholder");
+
+    const errorBox = document.getElementById("errorBox");
+    const resultContainer = document.getElementById("resultContainer");
+    const noResult = document.getElementById("noResult");
+
+    const topLabelText = document.getElementById("topLabelText");
+    const topTag = document.getElementById("topTag");
+
+    const barNormal = document.getElementById("barNormal");
+    const barBacteria = document.getElementById("barBacteria");
+    const barVirus = document.getElementById("barVirus");
+    const barAny = document.getElementById("barAny");
+
+    const pctNormal = document.getElementById("pctNormal");
+    const pctBacteria = document.getElementById("pctBacteria");
+    const pctVirus = document.getElementById("pctVirus");
+    const pctAny = document.getElementById("pctAny");
+
+    const summaryTitle = document.getElementById("summaryTitle");
+    const summaryText = document.getElementById("summaryText");
+
+    function pct(x) {
+      return (Math.round(x * 1000) / 10).toFixed(1) + "%";
+    }
+
+    function setBars(probs) {
+      const n = probs.NORMAL || 0;
+      const b = probs.PNEUMONIA_BACTERIA || 0;
+      const v = probs.PNEUMONIA_VIRUS || 0;
+      const a = probs.PNEUMONIA_ANY || (b + v);
+
+      barNormal.style.width = (n * 100).toFixed(1) + "%";
+      barBacteria.style.width = (b * 100).toFixed(1) + "%";
+      barVirus.style.width = (v * 100).toFixed(1) + "%";
+      barAny.style.width = (a * 100).toFixed(1) + "%";
+
+      pctNormal.textContent = pct(n);
+      pctBacteria.textContent = pct(b);
+      pctVirus.textContent = pct(v);
+      pctAny.textContent = pct(a);
+    }
+
+    function buildSummary(result) {
+      const top = result.top_prediction.label;
+      const probs = result.probabilities || {};
+
+      const normal = probs.NORMAL || 0;
+      const pneuAny = probs.PNEUMONIA_ANY || 0;
+
+      const p = (x) => (Math.round(x * 1000) / 10).toFixed(1);
+
+      let title = "";
+      let description = "";
+
+      if (top === "PNEUMONIA_BACTERIA" || top === "PNEUMONIA_VIRUS") {
+        if (pneuAny >= 0.85) {
+          title = "YÜKSEK RİSK · Pnömoni lehine güçlü bulgular";
+        } else if (pneuAny >= 0.60) {
+          title = "ORTA-YÜKSEK RİSK · Pnömoni olasılığı belirgin";
+        } else if (pneuAny >= 0.40) {
+          title = "ORTA RİSK · Pnömoni şüphesi var";
+        } else {
+          title = "DÜŞÜK-ORTA RİSK · Pnömoni şüphesi hafif";
+        }
+
+        const subtype = top === "PNEUMONIA_BACTERIA" ? "bakteriyel" : "viral";
+        description =
+          `Model en çok <strong>${subtype} pnömoni</strong> olasılığına yatkın. ` +
+          `Toplam pnömoni olasılığı: <strong>%${p(pneuAny)}</strong>. ` +
+          `Normal olasılığı: %${p(normal)}. ` +
+          `Bu sonuç <strong>kesin tanı değildir</strong>; klinik ve diğer bulgularla birlikte değerlendirilmelidir.`;
+      } else if (top === "NORMAL") {
+        if (pneuAny <= 0.15) {
+          title = "ÇOK DÜŞÜK RİSK · Model 'Normal' yönünde çok güçlü";
+        } else if (pneuAny <= 0.35) {
+          title = "DÜŞÜK RİSK · Model 'Normal' lehine, hafif şüphe var";
+        } else {
+          title = "BELİRSİZ · Normal lehine ama anlamlı pnömoni sinyali";
+        }
+
+        description =
+          `Model bu görüntüyü <strong>normal</strong> olarak değerlendiriyor. ` +
+          `Toplam pnömoni olasılığı: <strong>%${p(pneuAny)}</strong>, ` +
+          `Normal olasılığı: %${p(normal)}. ` +
+          `Klinik şüphe yüksekse, radyolojik ve klinik değerlendirme birlikte ele alınmalıdır.`;
+      } else if (top === "UNCERTAIN_PNEUMONIA_TILT") {
+        title = "BELİRSİZ · Pnömoni lehine şüpheli bulgular";
+
+        description =
+          `Model, pnömoni lehine bulgular tespit ediyor ancak karar yeterince güçlü değil. ` +
+          `Toplam pnömoni olasılığı: <strong>%${p(pneuAny)}</strong>, ` +
+          `Normal olasılığı: %${p(normal)}</strong>. ` +
+          `Bu durumda klinik <strong>ve</strong> radyolojik değerlendirme kritik önemdedir.`;
+      } else if (top === "UNCERTAIN_NORMAL_TILT") {
+        title = "BELİRSİZ · Normal lehine şüpheli bulgular";
+
+        description =
+          `Model genel olarak normal lehine eğilim gösteriyor ancak pnömoni sinyali de tamamen yok değil. ` +
+          `Toplam pnömoni olasılığı: <strong>%${p(pneuAny)}</strong>, ` +
+          `Normal olasılığı: %${p(normal)}</strong>. ` +
+          `Klinik bulgulara göre ek tetkik veya izlem düşünülebilir.`;
+      } else {
+        title = "BELİRSİZ · Model kararı yorumlanamadı";
+        description = "Beklenmeyen bir model etiketi alındı. Yazılım tarafındaki entegrasyon kontrol edilmelidir.";
+      }
+
+      return { title, description };
+    }
+
+    function setTopTag(label) {
+      topTag.classList.remove("tag-normal", "tag-pneu", "tag-uncertain");
+
+      if (label === "NORMAL") {
+        topTag.classList.add("tag-normal");
+        topTag.textContent = "Normal lehine";
+      } else if (label === "PNEUMONIA_BACTERIA" || label === "PNEUMONIA_VIRUS") {
+        topTag.classList.add("tag-pneu");
+        topTag.textContent = "Pnömoni lehine";
+      } else {
+        topTag.classList.add("tag-uncertain");
+        topTag.textContent = "Belirsiz alan";
+      }
+    }
+
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files[0];
+      filenameEl.textContent = file ? file.name : "";
+    });
+
+    async function analyze() {
+      errorBox.style.display = "none";
+      errorBox.textContent = "";
+
+      const file = fileInput.files[0];
+      if (!file) {
+        errorBox.style.display = "block";
+        errorBox.textContent = "Lütfen bir göğüs röntgeni seçin.";
+        return;
+      }
+
+      analyzeBtn.disabled = true;
+      btnLabel.textContent = "Analiz ediliyor...";
+      btnLoader.style.display = "inline-block";
+
+      try {
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: formData,
+        });
+
+        if (!res.ok) {
+          throw new Error("Sunucu hatası: " + res.status);
+        }
+
+        const data = await res.json();
+
+        // Görsel / heatmap
+        if (data.heatmap) {
+          heatmapImg.src = data.heatmap;
+          heatmapImg.style.display = "block";
+          placeholder.style.display = "none";
+        }
+
+        noResult.style.display = "none";
+        resultContainer.style.display = "block";
+
+        // Üst label
+        const topLabel = data.top_prediction?.label || "-";
+        topLabelText.textContent = topLabel;
+        setTopTag(topLabel);
+
+        // Barlar
+        setBars(data.probabilities || {});
+
+        // Özet
+        const summary = buildSummary(data);
+        summaryTitle.textContent = summary.title;
+        summaryText.innerHTML = summary.description;
+
+      } catch (err) {
+        console.error(err);
+        errorBox.style.display = "block";
+        errorBox.textContent = "İstek sırasında bir hata oluştu: " + err.message;
+      } finally {
+        analyzeBtn.disabled = false;
+        btnLabel.textContent = "Analiz Et";
+        btnLoader.style.display = "none";
+      }
+    }
+
+    analyzeBtn.addEventListener("click", analyze);
+  </script>
+</body>
+</html>
